@@ -240,12 +240,130 @@ document.getElementById("serviceForm").addEventListener("submit",async function(
  }finally{button.disabled=false;}
 });
 
-function toggleLanguage(){
- const tamil=document.documentElement.lang==="en";
- document.documentElement.lang=tamil?"ta":"en";
- document.getElementById("heroTitle").textContent=tamil?"வாங்குங்கள் • விற்குங்கள் • சர்வீஸ்":"Buy • Sell • Service";
- document.getElementById("heroText").textContent=tamil?"உங்கள் நம்பகமான இருசக்கர வாகன சந்தை":"Your Trusted Used Two-Wheeler Marketplace";
- document.getElementById("buyTitle").textContent=tamil?"🏍️ பழைய பைக்குகள் மற்றும் ஸ்கூட்டர்கள்":"🏍️ Used Bikes & Scooters";
+
+let currentLanguage = "en";
+
+function toggleLanguage() {
+  currentLanguage = currentLanguage === "en" ? "ta" : "en";
+
+  const translations = {
+    en: {
+      nav: ["Home", "Buy", "Sell", "Offer", "Service", "Contact"],
+      hero: ["Buy • Sell • Service", "Your Trusted Used Two-Wheeler Marketplace"],
+      buttons: ["BUY VEHICLES", "SELL YOUR VEHICLE"],
+      headings: [
+        "🏍️ Used Bikes & Scooters",
+        "📝 Sell Your Two-Wheeler / வாகனத்தை விற்க",
+        "💰 Buyer Price Quotation",
+        "🔧 Our Bike Services / பைக் சர்வீஸ்",
+        "Book Your Service / சர்வீஸ் முன்பதிவு",
+        "Contact Vandi Bazzar"
+      ],
+      placeholders: [
+        "Seller Name / விற்பனையாளர் பெயர்",
+        "Mobile Number",
+        "Bike / Scooter Model",
+        "Manufacturing Year",
+        "Kilometres Driven",
+        "Expected Price ₹",
+        "Vehicle Location",
+        "Vehicle Details",
+        "Buyer Name",
+        "Buyer Mobile Number",
+        "Bike Model",
+        "Your Offer Price ₹",
+        "Your Message",
+        "Your Name",
+        "Mobile Number",
+        "Bike / Scooter Model",
+        "Your Location"
+      ],
+      services: [
+        "General Service",
+        "Engine Repair",
+        "Oil Change",
+        "Brake Service",
+        "Water Wash",
+        "Pickup & Drop",
+        "Doorstep Service"
+      ]
+    },
+    ta: {
+      nav: ["முகப்பு", "வாங்க", "விற்க", "விலை சலுகை", "சர்வீஸ்", "தொடர்பு"],
+      hero: ["வாங்குங்கள் • விற்குங்கள் • சர்வீஸ்", "உங்கள் நம்பகமான இருசக்கர வாகன சந்தை"],
+      buttons: ["வாகனங்களைப் பாருங்கள்", "வாகனத்தை விற்க"],
+      headings: [
+        "🏍️ பழைய பைக்குகள் மற்றும் ஸ்கூட்டர்கள்",
+        "📝 உங்கள் வாகனத்தை விற்க",
+        "💰 வாங்குபவரின் விலைச் சலுகை",
+        "🔧 எங்கள் பைக் சர்வீஸ்கள்",
+        "சர்வீஸ் முன்பதிவு",
+        "வண்டி பஜாரைத் தொடர்பு கொள்ளுங்கள்"
+      ],
+      placeholders: [
+        "விற்பனையாளர் பெயர்",
+        "மொபைல் எண்",
+        "பைக் / ஸ்கூட்டர் மாடல்",
+        "தயாரிக்கப்பட்ட ஆண்டு",
+        "ஓடிய கிலோமீட்டர்",
+        "எதிர்பார்க்கும் விலை ₹",
+        "வாகனம் இருக்கும் இடம்",
+        "வாகன விவரங்கள்",
+        "வாங்குபவர் பெயர்",
+        "வாங்குபவர் மொபைல் எண்",
+        "பைக் மாடல்",
+        "உங்கள் விலைச் சலுகை ₹",
+        "உங்கள் செய்தி",
+        "உங்கள் பெயர்",
+        "மொபைல் எண்",
+        "பைக் / ஸ்கூட்டர் மாடல்",
+        "உங்கள் இடம்"
+      ],
+      services: [
+        "பொது சர்வீஸ்",
+        "எஞ்சின் பழுது நீக்கம்",
+        "ஆயில் மாற்றம்",
+        "பிரேக் சர்வீஸ்",
+        "வாட்டர் வாஷ்",
+        "பிக்கப் & டிராப்",
+        "வீட்டிற்கே வந்து சர்வீஸ்"
+      ]
+    }
+  };
+
+  const t = translations[currentLanguage];
+
+  document.querySelectorAll("nav a").forEach((el, i) => {
+    el.textContent = t.nav[i];
+  });
+
+  document.getElementById("heroTitle").textContent = t.hero[0];
+  document.getElementById("heroText").textContent = t.hero[1];
+
+  document.querySelectorAll(".hero .btn").forEach((el, i) => {
+    el.textContent = t.buttons[i];
+  });
+
+  document.querySelectorAll("section h2").forEach((el, i) => {
+    el.textContent = t.headings[i];
+  });
+
+  const fields = [
+    "#seller", "#sellerPhone", "#model", "#year", "#km",
+    "#asking", "#place", "#description",
+    "#buyer", "#buyerPhone", "#bikeName", "#offer", "#message",
+    "#customer", "#customerPhone", "#serviceBike", "#area"
+  ];
+
+  fields.forEach((selector, i) => {
+    document.querySelector(selector).placeholder = t.placeholders[i];
+  });
+
+  document.querySelectorAll(".service h3").forEach((el, i) => {
+    el.textContent = t.services[i];
+  });
+
+  document.documentElement.lang = currentLanguage;
 }
 </script>
 </body>
