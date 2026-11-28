@@ -1,33 +1,36 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vandi Bazzar | Buy Sell Service</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#172b40}
-header{background:#142b40;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header{background:#142b40;color:white;padding:17px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .logo{font-size:23px;font-weight:bold;color:#f4b942}
-nav a{color:white;text-decoration:none;margin:8px;font-size:14px}
-.hero{background:#142b40;color:white;text-align:center;padding:65px 15px}
-.hero h1{font-size:36px}
+nav a{color:white;text-decoration:none;margin:7px;font-size:14px}
+.hero{background:linear-gradient(120deg,#142b40,#24516b);color:white;text-align:center;padding:75px 15px}
+.hero h1{font-size:38px;margin:10px}
 .hero p{color:#dce5ee}
 .btn{background:#f4b942;color:#142b40;padding:13px 20px;border:0;border-radius:7px;font-weight:bold;text-decoration:none;cursor:pointer;display:inline-block;margin:5px}
-section{padding:35px 6%}
+section{padding:40px 6%}
 h2{text-align:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
 .card{background:white;border-radius:12px;padding:20px;box-shadow:0 3px 12px #0001}
-.card img{width:100%;height:160px;object-fit:cover;border-radius:8px}
-.price{font-size:23px;font-weight:bold;color:#bd8016}
+.card img{width:100%;height:170px;object-fit:cover;border-radius:8px}
 form{max-width:600px;margin:20px auto;background:white;padding:22px;border-radius:12px;display:grid;gap:12px}
 input,select,textarea{width:100%;padding:12px;border:1px solid #ccd3db;border-radius:6px;font-size:15px}
 button{font-size:15px}
 .service{text-align:center}
 .service h3{color:#bd8016}
 footer{background:#142b40;color:white;text-align:center;padding:25px}
-.note{font-size:13px;color:#687789;text-align:center}
+.note{text-align:center;color:#687789;font-size:13px}
+#status{max-width:600px;margin:12px auto;text-align:center;font-weight:bold}
+.lang{background:white;color:#142b40;border:0;padding:9px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -38,25 +41,27 @@ footer{background:#142b40;color:white;text-align:center;padding:25px}
   <a href="#home">Home</a>
   <a href="#buy">Buy</a>
   <a href="#sell">Sell</a>
+  <a href="#quote">Offer</a>
   <a href="#service">Service</a>
   <a href="#contact">Contact</a>
  </nav>
+ <button class="lang" onclick="toggleLanguage()">தமிழ் / English</button>
 </header>
 
 <div class="hero" id="home">
- <h1>Buy • Sell • Service</h1>
- <p>Your Trusted Used Two-Wheeler Marketplace</p>
- <p>Find your next bike or scooter in Sivakasi</p>
+ <h1 id="heroTitle">Buy • Sell • Service</h1>
+ <p id="heroText">Your Trusted Used Two-Wheeler Marketplace</p>
+ <p>📍 Sivakasi, Tamil Nadu</p>
  <a class="btn" href="#buy">BUY VEHICLES</a>
  <a class="btn" href="#sell">SELL YOUR VEHICLE</a>
 </div>
 
 <section id="buy">
- <h2>🏍️ Used Bikes & Scooters</h2>
+ <h2 id="buyTitle">🏍️ Used Bikes & Scooters</h2>
  <div class="grid">
   <div class="card">
    <img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=600" alt="Motorcycle">
-   <h3>Used Bike Listings</h3>
+   <h3>Used Bikes</h3>
    <p>Explore second-hand motorcycles.</p>
   </div>
   <div class="card">
@@ -65,28 +70,28 @@ footer{background:#142b40;color:white;text-align:center;padding:25px}
    <p>Find your preferred used scooter.</p>
   </div>
  </div>
- <p class="note">Vehicle listings will appear here after admin approval and database integration.</p>
+ <p class="note">Approved vehicle listings will appear here.</p>
 </section>
 
 <section id="sell">
- <h2>📝 Sell Your Two-Wheeler</h2>
+ <h2>📝 Sell Your Two-Wheeler / வாகனத்தை விற்க</h2>
  <form id="sellerForm">
-  <input id="seller" placeholder="Seller Name" required>
+  <input id="seller" placeholder="Seller Name / விற்பனையாளர் பெயர்" required>
   <input id="sellerPhone" placeholder="Mobile Number" type="tel" required>
   <input id="model" placeholder="Bike / Scooter Model" required>
   <select id="type" required>
-   <option value="">Vehicle Type</option>
+   <option value="">Vehicle Type / வாகன வகை</option>
    <option>Bike</option>
    <option>Scooter</option>
   </select>
   <input id="year" type="number" placeholder="Manufacturing Year" required>
   <input id="km" type="number" placeholder="Kilometres Driven" required>
-  <input id="asking" type="number" placeholder="Expected Selling Price ₹" required>
+  <input id="asking" type="number" placeholder="Expected Price ₹" required>
   <input id="place" placeholder="Vehicle Location" required>
   <textarea id="description" placeholder="Vehicle Details"></textarea>
-  <button class="btn" type="submit">Submit Vehicle Details</button>
+  <button class="btn" type="submit">Submit / சமர்ப்பிக்க</button>
  </form>
- <p class="note">Your vehicle details will be sent privately to Vandi Bazzar Admin for review.</p>
+ <div id="sellerStatus"></div>
 </section>
 
 <section id="quote">
@@ -96,24 +101,24 @@ footer{background:#142b40;color:white;text-align:center;padding:25px}
   <input id="buyerPhone" placeholder="Buyer Mobile Number" required>
   <input id="bikeName" placeholder="Bike Model" required>
   <input id="offer" type="number" placeholder="Your Offer Price ₹" required>
-  <textarea id="message" placeholder="Your Message (Optional)"></textarea>
-  <button class="btn" type="submit">Send Private Price Offer</button>
+  <textarea id="message" placeholder="Your Message"></textarea>
+  <button class="btn" type="submit">Send Offer / விலைச் சலுகை அனுப்ப</button>
  </form>
- <p class="note">Buyer offers are sent to Admin only. The seller will not see the buyer's original offer.</p>
+ <div id="quoteStatus"></div>
 </section>
 
 <section id="service">
- <h2>🔧 Our Bike Services</h2>
+ <h2>🔧 Our Bike Services / பைக் சர்வீஸ்</h2>
  <div class="grid">
-  <div class="card service"><h3>General Service</h3><p>Regular bike maintenance</p></div>
+  <div class="card service"><h3>General Service</h3><p>Regular maintenance</p></div>
   <div class="card service"><h3>Engine Repair</h3><p>Engine inspection and repair</p></div>
   <div class="card service"><h3>Oil Change</h3><p>Engine oil replacement</p></div>
   <div class="card service"><h3>Brake Service</h3><p>Brake checking and repair</p></div>
   <div class="card service"><h3>Water Wash</h3><p>Two-wheeler cleaning</p></div>
   <div class="card service"><h3>Pickup & Drop</h3><p>Vehicle collection and delivery</p></div>
-  <div class="card service"><h3>Doorstep Service</h3><p>Service assistance at your location</p></div>
+  <div class="card service"><h3>Doorstep Service</h3><p>Service at your location</p></div>
  </div>
- <h2>Book Your Service</h2>
+ <h2>Book Your Service / சர்வீஸ் முன்பதிவு</h2>
  <form id="serviceForm">
   <input id="customer" placeholder="Your Name" required>
   <input id="customerPhone" placeholder="Mobile Number" required>
@@ -129,17 +134,18 @@ footer{background:#142b40;color:white;text-align:center;padding:25px}
    <option>Doorstep Service</option>
   </select>
   <input id="date" type="date" required>
-  <input id="area" placeholder="Your Location in Sivakasi" required>
-  <button class="btn" type="submit">Book Through WhatsApp</button>
+  <input id="area" placeholder="Your Location" required>
+  <button class="btn" type="submit">Book Service</button>
  </form>
+ <div id="serviceStatus"></div>
 </section>
 
 <section id="contact">
  <h2>Contact Vandi Bazzar</h2>
  <div class="card service">
-  <h3>📍 Multiple Locations – Sivakasi</h3>
+  <h3>📍 Sivakasi, Tamil Nadu</h3>
   <p>📲 WhatsApp: 6382105375</p>
-  <a class="btn" href="https://wa.me/916382105375">Contact Us on WhatsApp</a>
+  <a class="btn" href="https://wa.me/916382105375">Contact on WhatsApp</a>
  </div>
 </section>
 
@@ -151,57 +157,96 @@ footer{background:#142b40;color:white;text-align:center;padding:25px}
 </footer>
 
 <script>
-const ADMIN="916382105375";
+const SUPABASE_URL = "https://mzfbpgnjtotilgtheylx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_w8BdAcSjFBdP27Y23GddIA_Achbwn3c";
 
-function sendAdmin(message){
- const url="https://wa.me/"+ADMIN+"?text="+encodeURIComponent(message);
- window.open(url,"_blank");
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+function showStatus(id,message,color){
+ const el=document.getElementById(id);
+ el.textContent=message;
+ el.style.color=color;
 }
 
-document.getElementById("sellerForm").onsubmit=function(e){
+document.getElementById("sellerForm").addEventListener("submit",async function(e){
  e.preventDefault();
- const msg=`NEW SELLER REGISTRATION - VANDI BAZZAR
+ const button=this.querySelector("button");
+ button.disabled=true;
+ showStatus("sellerStatus","Submitting...","#bd8016");
+ try{
+  const {error}=await db.from("vehicle_listings").insert([{
+   seller_name:document.getElementById("seller").value.trim(),
+   seller_phone:document.getElementById("sellerPhone").value.trim(),
+   model:document.getElementById("model").value.trim(),
+   vehicle_type:document.getElementById("type").value,
+   manufacturing_year:Number(document.getElementById("year").value),
+   kilometres:Number(document.getElementById("km").value),
+   asking_price:Number(document.getElementById("asking").value),
+   location:document.getElementById("place").value.trim(),
+   description:document.getElementById("description").value,
+   status:"pending"
+  }]);
+  if(error)throw error;
+  showStatus("sellerStatus","Success! Your vehicle was submitted for review.","green");
+  this.reset();
+ }catch(error){
+  console.error(error);
+  showStatus("sellerStatus","Submission failed. Please contact us on WhatsApp.","red");
+ }finally{button.disabled=false;}
+});
 
-Name: ${seller.value}
-Phone: ${sellerPhone.value}
-Vehicle: ${model.value}
-Type: ${type.value}
-Year: ${year.value}
-KM: ${km.value}
-Expected Price: Rs.${asking.value}
-Location: ${place.value}
-Details: ${description.value}
-
-Please review this vehicle.`;
- sendAdmin(msg);
-};
-
-document.getElementById("quoteForm").onsubmit=function(e){
+document.getElementById("quoteForm").addEventListener("submit",async function(e){
  e.preventDefault();
- const msg=`PRIVATE BUYER PRICE OFFER - ADMIN ONLY
+ const button=this.querySelector("button");
+ button.disabled=true;
+ showStatus("quoteStatus","Submitting offer...","#bd8016");
+ try{
+  const {error}=await db.from("buyer_offers").insert([{
+   buyer_name:document.getElementById("buyer").value.trim(),
+   buyer_phone:document.getElementById("buyerPhone").value.trim(),
+   bike_name:document.getElementById("bikeName").value.trim(),
+   offer_price:Number(document.getElementById("offer").value),
+   message:document.getElementById("message").value
+  }]);
+  if(error)throw error;
+  showStatus("quoteStatus","Your offer was submitted successfully.","green");
+  this.reset();
+ }catch(error){
+  console.error(error);
+  showStatus("quoteStatus","Offer submission failed. Please contact us.","red");
+ }finally{button.disabled=false;}
+});
 
-Buyer: ${buyer.value}
-Phone: ${buyerPhone.value}
-Vehicle: ${bikeName.value}
-Offer: Rs.${offer.value}
-Message: ${message.value}
-
-Please review and contact the seller privately.`;
- sendAdmin(msg);
-};
-
-document.getElementById("serviceForm").onsubmit=function(e){
+document.getElementById("serviceForm").addEventListener("submit",async function(e){
  e.preventDefault();
- const msg=`VANDI BAZZAR SERVICE BOOKING
+ const button=this.querySelector("button");
+ button.disabled=true;
+ showStatus("serviceStatus","Booking...","#bd8016");
+ try{
+  const {error}=await db.from("service_bookings").insert([{
+   customer_name:document.getElementById("customer").value.trim(),
+   phone:document.getElementById("customerPhone").value.trim(),
+   vehicle_model:document.getElementById("serviceBike").value.trim(),
+   service_type:document.getElementById("serviceType").value,
+   booking_date:document.getElementById("date").value,
+   location:document.getElementById("area").value.trim()
+  }]);
+  if(error)throw error;
+  showStatus("serviceStatus","Service booking submitted successfully!","green");
+  this.reset();
+ }catch(error){
+  console.error(error);
+  showStatus("serviceStatus","Booking failed. Please contact us on WhatsApp.","red");
+ }finally{button.disabled=false;}
+});
 
-Name: ${customer.value}
-Phone: ${customerPhone.value}
-Vehicle: ${serviceBike.value}
-Service: ${serviceType.value}
-Date: ${date.value}
-Location: ${area.value}`;
- sendAdmin(msg);
-};
+function toggleLanguage(){
+ const tamil=document.documentElement.lang==="en";
+ document.documentElement.lang=tamil?"ta":"en";
+ document.getElementById("heroTitle").textContent=tamil?"வாங்குங்கள் • விற்குங்கள் • சர்வீஸ்":"Buy • Sell • Service";
+ document.getElementById("heroText").textContent=tamil?"உங்கள் நம்பகமான இருசக்கர வாகன சந்தை":"Your Trusted Used Two-Wheeler Marketplace";
+ document.getElementById("buyTitle").textContent=tamil?"🏍️ பழைய பைக்குகள் மற்றும் ஸ்கூட்டர்கள்":"🏍️ Used Bikes & Scooters";
+}
 </script>
 </body>
 </html>
