@@ -370,7 +370,106 @@ footer {
   </p>
 </section>
 
-<section id="sell">
+
+<section id="sellerPortal">
+  <h2>Vandi Bazzar Seller Portal</h2>
+
+  <div class="card" id="sellerAuth">
+    <h3>Seller Registration</h3>
+
+    <form id="sellerRegisterForm">
+      <input id="sellerName" placeholder="Full Name" required>
+      <input id="sellerPhone" type="tel"
+        placeholder="Mobile Number" required>
+      <input id="sellerEmail" type="email"
+        placeholder="Email Address" required>
+      <input id="sellerPassword" type="password"
+        placeholder="Password (minimum 8 characters)"
+        minlength="8" required>
+
+      <button class="btn" type="submit">
+        CREATE SELLER ACCOUNT
+      </button>
+    </form>
+
+    <h3>Already Registered? Login</h3>
+
+    <form id="sellerLoginForm">
+      <input id="loginEmail" type="email"
+        placeholder="Email Address" required>
+      <input id="loginPassword" type="password"
+        placeholder="Password" required>
+
+      <button class="btn" type="submit">
+        SELLER LOGIN
+      </button>
+    </form>
+
+    <p id="sellerAuthMessage" role="status"></p>
+  </div>
+
+  <div class="card" id="sellerDashboard" hidden>
+    <h3>Add Your Vehicle</h3>
+
+    <p id="sellerWelcome"></p>
+
+    <form id="vehicleUploadForm">
+      <select id="uploadType" required>
+        <option value="">Select Vehicle Type</option>
+        <option value="Bike">Bike</option>
+        <option value="Scooter">Scooter</option>
+      </select>
+
+      <input id="uploadBrand"
+        placeholder="Brand (Honda, Yamaha, TVS...)"
+        required>
+
+      <input id="uploadModel"
+        placeholder="Vehicle Model" required>
+
+      <input id="uploadYear" type="number"
+        placeholder="Manufacturing Year"
+        min="1900" max="2100" required>
+
+      <input id="uploadPrice" type="number"
+        placeholder="Expected Price (₹)"
+        min="1" required>
+
+      <input id="uploadKm" type="number"
+        placeholder="Kilometres Driven"
+        min="0" required>
+
+      <input id="uploadLocation"
+        placeholder="City / Location" required>
+
+      <textarea id="uploadDescription"
+        placeholder="Vehicle Description"
+        rows="4"></textarea>
+
+      <label for="vehiclePhotos">
+        Upload Vehicle Photos (Maximum 5)
+      </label>
+
+      <input id="vehiclePhotos"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple required>
+
+      <button class="btn" type="submit">
+        SUBMIT VEHICLE FOR APPROVAL
+      </button>
+    </form>
+
+    <p id="vehicleUploadMessage" role="status"></p>
+
+    <button class="btn" type="button"
+      id="sellerLogout">
+      LOGOUT
+    </button>
+  </div>
+</section>
+
+  <section id="sell">
  <h2>📝 Sell Your Two-Wheeler / வாகனத்தை விற்க</h2>
  <form id="sellerForm">
   <input id="seller" placeholder="Seller Name / விற்பனையாளர் பெயர்" required>
@@ -613,6 +712,251 @@ async function loadVehicles() {
     "Error: " + (error.message || "Unknown error");
 }
 }
+
+  
+// VANDI BAZZAR SELLER AUTHENTICATION
+
+const sellerAuth = document.getElementById("sellerAuth");
+const sellerDashboard = document.getElementById("sellerDashboard");
+const sellerAuthMessage = document.getElementById("sellerAuthMessage");
+
+function showSellerSession(user) {
+  sellerAuth.hidden = !!user;
+  sellerDashboard.hidden = !user;
+
+  if (user) {
+    const name = user.user_metadata?.seller_name || "Seller";
+    document.getElementById("sellerWelcome").textContent =
+      "Welcome, " + name + "!";
+  }
+}
+
+// Check existing login
+async function checkSellerSession() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    sellerAuthMessage.textContent = error.message;
+    return;
+  }
+
+  showSellerSession(data.session?.user || null);
+}
+
+checkSellerSession();
+
+// Seller registration
+document.getElementById("sellerRegisterForm")
+  .addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    sellerAuthMessage.textContent = "Creating account...";
+
+    const name = document.getElementById("sellerName").value.trim();
+    const phone = document.getElementById("sellerPhone").value.trim();
+    const email = document.getElementById("sellerEmail").value.trim();
+    const password = document.getElementById("sellerPassword").value;
+
+    try {
+      const { data, error } = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: window.location.origin +
+            window.location.pathname,
+          data: {
+            seller_name: name,
+            seller_phone: phone
+          }
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        showSellerSession(data.session.user);
+        sellerAuthMessage.textContent = "Registration successful!";
+      } else {
+        sellerAuthMessage.textContent =
+          "Account created! Please confirm your email, then log in.";
+      }
+
+    } catch (error) {
+      sellerAuthMessage.textContent = error.message;
+    }
+  });
+
+// Seller login
+document.getElementById("sellerLoginForm")
+  .addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    sellerAuthMessage.textContent = "Logging in...";
+
+    try {
+      const { data, error } = await db.auth.signInWithPassword({
+        email: document.getElementById("loginEmail").value.trim(),
+        password: document.getElementById("loginPassword").value
+      });
+
+      if (error) throw error;
+
+      showSellerSession(data.user);
+      sellerAuthMessage.textContent = "Login successful!";
+
+    } catch (error) {
+      sellerAuthMessage.textContent = error.message;
+    }
+  });
+
+// Keep dashboard in sync with login state
+db.auth.onAuthStateChange((event, session) => {
+  showSellerSession(session?.user || null);
+});
+
+// Seller logout
+document.getElementById("sellerLogout")
+  .addEventListener("click", async function() {
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      document.getElementById("vehicleUploadMessage").textContent =
+        error.message;
+      return;
+    }
+
+    showSellerSession(null);
+  });
+
+  
+// VANDI BAZZAR VEHICLE UPLOAD
+
+document.getElementById("vehicleUploadForm")
+  .addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const message =
+      document.getElementById("vehicleUploadMessage");
+
+    message.textContent = "Uploading vehicle details...";
+
+    const uploadedPaths = [];
+
+    try {
+      const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const user = sessionData.session?.user;
+
+      if (!user) {
+        throw new Error("Please login before uploading a vehicle.");
+      }
+
+      const files =
+        document.getElementById("vehiclePhotos").files;
+
+      if (files.length < 1 || files.length > 5) {
+        throw new Error("Please select between 1 and 5 photos.");
+      }
+
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ];
+
+      const imageUrls = [];
+
+      for (const file of files) {
+        if (!allowedTypes.includes(file.type)) {
+          throw new Error("Only JPG, PNG and WEBP images are allowed.");
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          throw new Error("Each image must be smaller than 5 MB.");
+        }
+
+        const extension = {
+          "image/jpeg": "jpg",
+          "image/png": "png",
+          "image/webp": "webp"
+        }[file.type];
+
+        const path =
+          `${user.id}/${crypto.randomUUID()}.${extension}`;
+
+        const { error: uploadError } = await db.storage
+          .from("vehicle-images")
+          .upload(path, file, {
+            contentType: file.type,
+            upsert: false
+          });
+
+        if (uploadError) throw uploadError;
+
+        uploadedPaths.push(path);
+
+        const { data: urlData } = db.storage
+          .from("vehicle-images")
+          .getPublicUrl(path);
+
+        imageUrls.push(urlData.publicUrl);
+      }
+
+      const { error: insertError } = await db
+        .from("vehicles")
+        .insert({
+          seller_id: user.id,
+          seller_name:
+            user.user_metadata?.seller_name || "Seller",
+          seller_phone:
+            user.user_metadata?.seller_phone || "",
+          vehicle_type:
+            document.getElementById("uploadType").value,
+          brand:
+            document.getElementById("uploadBrand").value.trim(),
+          model:
+            document.getElementById("uploadModel").value.trim(),
+          manufacturing_year:
+            Number(document.getElementById("uploadYear").value),
+          price:
+            Number(document.getElementById("uploadPrice").value),
+          kilometres:
+            Number(document.getElementById("uploadKm").value),
+          location:
+            document.getElementById("uploadLocation").value.trim(),
+          description:
+            document.getElementById("uploadDescription").value.trim(),
+          image_urls: imageUrls,
+          status: "pending"
+        });
+
+      if (insertError) throw insertError;
+
+      message.textContent =
+        "Vehicle submitted successfully! Waiting for admin approval.";
+
+      this.reset();
+
+    } catch (error) {
+      console.error("Vehicle submission error:", error);
+
+      // Remove uploaded photos if the listing could not be saved
+      if (uploadedPaths.length > 0) {
+        const { error: cleanupError } = await db.storage
+          .from("vehicle-images")
+          .remove(uploadedPaths);
+
+        if (cleanupError) {
+          console.error("Image cleanup error:", cleanupError);
+        }
+      }
+
+      message.textContent = "Upload failed: " + error.message;
+    }
+  });
 
 loadVehicles();
 
