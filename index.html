@@ -358,6 +358,11 @@ footer {
     </article>
 
   </div>
+  <div id="vehicleGrid" class="grid">
+  <p>Loading vehicles...</p>
+</div>
+
+<p id="vehicleMessage" class="note"></p>
 
   <p class="note">
     Demo vehicles only. Actual approved listings will be connected
@@ -531,6 +536,82 @@ document.getElementById("serviceForm").addEventListener("submit",async function(
   showStatus("serviceStatus","Booking failed. Please contact us on WhatsApp.","red");
  }finally{button.disabled=false;}
 });
+
+  
+async function loadVehicles() {
+  const grid = document.getElementById("vehicleGrid");
+  const message = document.getElementById("vehicleMessage");
+
+  grid.textContent = "Loading vehicles...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await db
+      .from("vehicles")
+      .select("id, brand, model, vehicle_type, manufacturing_year, price, kilometres, location, description, image_urls")
+      .eq("status", "approved")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    grid.replaceChildren();
+
+    if (!data || data.length === 0) {
+      message.textContent =
+        "No approved vehicles available yet. Check back soon!";
+      return;
+    }
+
+    data.forEach(vehicle => {
+      const card = document.createElement("article");
+      card.className = "card vehicle-card";
+
+      card.dataset.type = vehicle.vehicle_type;
+      card.dataset.brand = vehicle.brand;
+      card.dataset.name = `${vehicle.brand} ${vehicle.model}`;
+
+      const title = document.createElement("h3");
+      title.textContent = `${vehicle.brand} ${vehicle.model}`;
+
+      const details = document.createElement("p");
+      details.textContent =
+        `${vehicle.vehicle_type} • ${vehicle.manufacturing_year || "Year not specified"}`;
+
+      const price = document.createElement("p");
+      price.textContent =
+        "₹" + Number(vehicle.price).toLocaleString("en-IN");
+
+      const location = document.createElement("p");
+      location.textContent = vehicle.location || "Location not specified";
+
+      const description = document.createElement("p");
+      description.textContent = vehicle.description || "";
+
+      const contact = document.createElement("a");
+      contact.className = "btn";
+      contact.textContent = "ENQUIRE ON WHATSAPP";
+      contact.href =
+        "https://wa.me/916382105375?text=" +
+        encodeURIComponent(
+          `Hi, I'm interested in ${vehicle.brand} ${vehicle.model}. Listing ID: ${vehicle.id}`
+        );
+      contact.target = "_blank";
+      contact.rel = "noopener noreferrer";
+
+      card.append(title, details, price, location, description, contact);
+      grid.appendChild(card);
+    });
+
+    message.textContent = `${data.length} approved vehicle(s) available.`;
+
+  } catch (error) {
+    console.error("Vehicle loading error:", error);
+    grid.textContent = "Unable to load vehicles.";
+    message.textContent = "Please try again later.";
+  }
+}
+
+loadVehicles();
 
 
 let currentLanguage = "en";
