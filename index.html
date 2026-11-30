@@ -604,11 +604,14 @@ async function loadVehicles() {
 
     message.textContent = `${data.length} approved vehicle(s) available.`;
 
-  } catch (error) {
-    console.error("Vehicle loading error:", error);
-    grid.textContent = "Unable to load vehicles.";
-    message.textContent = "Please try again later.";
-  }
+  }  catch (error) {
+  console.error("Vehicle loading error:", error);
+
+  grid.textContent = "Vehicle loading failed.";
+
+  message.textContent =
+    "Error: " + (error.message || "Unknown error");
+}
 }
 
 loadVehicles();
