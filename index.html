@@ -261,6 +261,75 @@ footer {
   }
 }
 
+.vehicle-card {
+  overflow: hidden;
+  transition: transform .25s, box-shadow .25s;
+}
+
+.vehicle-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px #142b4020;
+}
+
+.vehicle-card .vehicle-image {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #edf0f4;
+}
+
+.vehicle-price {
+  font-size: 23px;
+  font-weight: 900;
+  color: #e87916 !important;
+}
+
+.vehicle-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.vehicle-meta span {
+  background: #f1f4f8;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  color: #30445a;
+}
+
+.vehicle-gallery {
+  position: relative;
+}
+
+.gallery-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.gallery-controls button {
+  border: 0;
+  padding: 7px 12px;
+  background: #101d2e;
+  color: white;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.vehicle-card[hidden] {
+  display: none !important;
+}
+
+@media(max-width:600px) {
+  .vehicle-card .vehicle-image {
+    height: 190px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -297,30 +366,50 @@ footer {
 <section id="buy">
   <h2>Explore Used Bikes & Scooters</h2>
 
-  <div class="search-panel">
-    <input id="vehicleSearch"
-      type="search"
-      placeholder="Search bike or model">
+  
+<div class="search-panel">
+  <input id="vehicleSearch" type="search"
+    placeholder="Search brand or model">
 
-    <select id="vehicleType">
-      <option value="">All Vehicles</option>
-      <option value="Bike">Bikes</option>
-      <option value="Scooter">Scooters</option>
-    </select>
+  <select id="vehicleType">
+    <option value="">All Vehicles</option>
+    <option value="Bike">Bikes</option>
+    <option value="Scooter">Scooters</option>
+  </select>
 
-    <select id="vehicleBrand">
-      <option value="">All Brands</option>
-      <option value="Honda">Honda</option>
-      <option value="Hero">Hero</option>
-      <option value="TVS">TVS</option>
-      <option value="Yamaha">Yamaha</option>
-      <option value="Bajaj">Bajaj</option>
-    </select>
+  <select id="vehicleBrand">
+    <option value="">All Brands</option>
+    <option value="Honda">Honda</option>
+    <option value="Hero">Hero</option>
+    <option value="TVS">TVS</option>
+    <option value="Yamaha">Yamaha</option>
+    <option value="Bajaj">Bajaj</option>
+    <option value="Suzuki">Suzuki</option>
+    <option value="Royal Enfield">Royal Enfield</option>
+  </select>
 
-    <button class="btn" onclick="filterVehicles()">
-      SEARCH
-    </button>
-  </div>
+  <input id="minPrice" type="number"
+    placeholder="Min Price ₹">
+
+  <input id="maxPrice" type="number"
+    placeholder="Max Price ₹">
+
+  <select id="vehicleSort">
+    <option value="latest">Latest First</option>
+    <option value="low">Price: Low to High</option>
+    <option value="high">Price: High to Low</option>
+    <option value="year">Newest Model Year</option>
+  </select>
+
+  <button class="btn" onclick="filterVehicles()">SEARCH</button>
+  <button class="btn" type="button" onclick="resetVehicleFilters()">RESET</button>
+</div>
+
+<div class="grid" id="vehicleGrid">
+  <p>Loading vehicles...</p>
+</div>
+
+<p id="vehicleMessage" class="note"></p>
 
   <div class="grid" id="vehicleGrid">
 
@@ -637,6 +726,9 @@ document.getElementById("serviceForm").addEventListener("submit",async function(
 });
 
   
+
+let allVehicles = [];
+
 async function loadVehicles() {
   const grid = document.getElementById("vehicleGrid");
   const message = document.getElementById("vehicleMessage");
@@ -647,72 +739,221 @@ async function loadVehicles() {
   try {
     const { data, error } = await db
       .from("vehicles")
-      .select("id, brand, model, vehicle_type, manufacturing_year, price, kilometres, location, description, image_urls")
+      .select("id, brand, model, vehicle_type, manufacturing_year, price, kilometres, location, description, image_urls, created_at")
       .eq("status", "approved")
       .order("created_at", { ascending: false });
 
     if (error) throw error;
 
-    grid.replaceChildren();
+    allVehicles = data || [];
+    renderVehicles(allVehicles);
 
-    if (!data || data.length === 0) {
-      message.textContent =
-        "No approved vehicles available yet. Check back soon!";
-      return;
-    }
+  } catch (error) {
+    console.error(error);
+    grid.textContent = "Unable to load vehicles.";
+    message.textContent = error.message;
+  }
+}
 
-    data.forEach(vehicle => {
-      const card = document.createElement("article");
-      card.className = "card vehicle-card";
+function renderVehicles(vehicles) {
+  const grid = document.getElementById("vehicleGrid");
+  const message = document.getElementById("vehicleMessage");
 
-      card.dataset.type = vehicle.vehicle_type;
-      card.dataset.brand = vehicle.brand;
-      card.dataset.name = `${vehicle.brand} ${vehicle.model}`;
+  grid.replaceChildren();
 
-      const title = document.createElement("h3");
-      title.textContent = `${vehicle.brand} ${vehicle.model}`;
+  if (!vehicles.length) {
+    message.textContent = "No matching approved vehicles found.";
+    return;
+  }
 
-      const details = document.createElement("p");
-      details.textContent =
-        `${vehicle.vehicle_type} • ${vehicle.manufacturing_year || "Year not specified"}`;
+  vehicles.forEach(vehicle => {
+    const card = document.createElement("article");
+    card.className = "card vehicle-card";
 
-      const price = document.createElement("p");
-      price.textContent =
-        "₹" + Number(vehicle.price).toLocaleString("en-IN");
+    card.dataset.type = vehicle.vehicle_type || "";
+    card.dataset.brand = vehicle.brand || "";
+    card.dataset.name = `${vehicle.brand || ""} ${vehicle.model || ""}`;
 
-      const location = document.createElement("p");
-      location.textContent = vehicle.location || "Location not specified";
+    const photos = Array.isArray(vehicle.image_urls)
+      ? vehicle.image_urls
+      : [];
 
-      const description = document.createElement("p");
-      description.textContent = vehicle.description || "";
+    const gallery = document.createElement("div");
+    gallery.className = "vehicle-gallery";
 
-      const contact = document.createElement("a");
-      contact.className = "btn";
-      contact.textContent = "ENQUIRE ON WHATSAPP";
-      contact.href =
-        "https://wa.me/916382105375?text=" +
-        encodeURIComponent(
-          `Hi, I'm interested in ${vehicle.brand} ${vehicle.model}. Listing ID: ${vehicle.id}`
-        );
-      contact.target = "_blank";
-      contact.rel = "noopener noreferrer";
+    const image = document.createElement("img");
+    image.className = "vehicle-image";
+    image.alt = `${vehicle.brand} ${vehicle.model}`;
 
-      card.append(title, details, price, location, description, contact);
-      grid.appendChild(card);
+    const validPhotos = photos.filter(url => {
+      try {
+        const parsed = new URL(url);
+        return parsed.protocol === "https:" &&
+          parsed.hostname === "mzfbpgnjtotilgtheylx.supabase.co";
+      } catch {
+        return false;
+      }
     });
 
-    message.textContent = `${data.length} approved vehicle(s) available.`;
+    let photoIndex = 0;
 
-  }  catch (error) {
-  console.error("Vehicle loading error:", error);
+    function updatePhoto() {
+      image.src = validPhotos[photoIndex] ||
+        "https://placehold.co/600x400?text=Vehicle+Photo";
+    }
 
-  grid.textContent = "Vehicle loading failed.";
+    updatePhoto();
+    gallery.appendChild(image);
+
+    if (validPhotos.length > 1) {
+      const controls = document.createElement("div");
+      controls.className = "gallery-controls";
+
+      const previous = document.createElement("button");
+      previous.textContent = "❮ Previous";
+      previous.type = "button";
+
+      const next = document.createElement("button");
+      next.textContent = "Next ❯";
+      next.type = "button";
+
+      previous.onclick = () => {
+        photoIndex = (photoIndex - 1 + validPhotos.length) % validPhotos.length;
+        updatePhoto();
+      };
+
+      next.onclick = () => {
+        photoIndex = (photoIndex + 1) % validPhotos.length;
+        updatePhoto();
+      };
+
+      controls.append(previous, next);
+      gallery.appendChild(controls);
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = `${vehicle.brand} ${vehicle.model}`;
+
+    const price = document.createElement("p");
+    price.className = "vehicle-price";
+    price.textContent = "₹" +
+      Number(vehicle.price || 0).toLocaleString("en-IN");
+
+    const meta = document.createElement("div");
+    meta.className = "vehicle-meta";
+
+    [
+      vehicle.vehicle_type,
+      vehicle.manufacturing_year,
+      Number(vehicle.kilometres || 0).toLocaleString("en-IN") + " KM"
+    ].filter(Boolean).forEach(value => {
+      const span = document.createElement("span");
+      span.textContent = value;
+      meta.appendChild(span);
+    });
+
+    const location = document.createElement("p");
+    location.textContent = "📍 " +
+      (vehicle.location || "Location not specified");
+
+    const description = document.createElement("p");
+    description.textContent = vehicle.description || "";
+
+    const contact = document.createElement("a");
+    contact.className = "btn";
+    contact.textContent = "ENQUIRE ON WHATSAPP";
+    contact.target = "_blank";
+    contact.rel = "noopener noreferrer";
+
+    contact.href =
+      "https://wa.me/916382105375?text=" +
+      encodeURIComponent(
+        `Hi Vandi Bazzar! I am interested in ${vehicle.brand} ${vehicle.model}. Price: ₹${vehicle.price}. Listing ID: ${vehicle.id}`
+      );
+
+    card.append(
+      gallery, title, price, meta,
+      location, description, contact
+    );
+
+    grid.appendChild(card);
+  });
 
   message.textContent =
-    "Error: " + (error.message || "Unknown error");
-}
+    `${vehicles.length} approved vehicle(s) available.`;
 }
 
+function filterVehicles() {
+  const search = document.getElementById("vehicleSearch")
+    .value.trim().toLowerCase();
+
+  const type = document.getElementById("vehicleType").value;
+  const brand = document.getElementById("vehicleBrand").value;
+
+  const min = Number(document.getElementById("minPrice").value) || 0;
+  const max = Number(document.getElementById("maxPrice").value) || Infinity;
+
+  const sort = document.getElementById("vehicleSort").value;
+
+  let filtered = allVehicles.filter(vehicle => {
+    const name = `${vehicle.brand} ${vehicle.model}`.toLowerCase();
+
+    return name.includes(search) &&
+      (!type || vehicle.vehicle_type === type) &&
+      (!brand || vehicle.brand === brand) &&
+      Number(vehicle.price) >= min &&
+      Number(vehicle.price) <= max;
+  });
+
+  if (sort === "low") {
+    filtered.sort((a,b) => Number(a.price) - Number(b.price));
+  } else if (sort === "high") {
+    filtered.sort((a,b) => Number(b.price) - Number(a.price));
+  } else if (sort === "year") {
+    filtered.sort((a,b) =>
+      Number(b.manufacturing_year) -
+      Number(a.manufacturing_year)
+    );
+  } else {
+    filtered.sort((a,b) =>
+      new Date(b.created_at) - new Date(a.created_at)
+    );
+  }
+
+  renderVehicles(filtered);
+}
+
+function resetVehicleFilters() {
+  document.getElementById("vehicleSearch").value = "";
+  document.getElementById("vehicleType").value = "";
+  document.getElementById("vehicleBrand").value = "";
+  document.getElementById("minPrice").value = "";
+  document.getElementById("maxPrice").value = "";
+  document.getElementById("vehicleSort").value = "latest";
+
+  filterVehicles();
+}
+
+document.getElementById("vehicleSearch")
+  .addEventListener("input", filterVehicles);
+
+document.getElementById("minPrice")
+  .addEventListener("input", filterVehicles);
+
+document.getElementById("maxPrice")
+  .addEventListener("input", filterVehicles);
+
+document.getElementById("vehicleType")
+  .addEventListener("change", filterVehicles);
+
+document.getElementById("vehicleBrand")
+  .addEventListener("change", filterVehicles);
+
+document.getElementById("vehicleSort")
+  .addEventListener("change", filterVehicles);
+
+// Load approved vehicles
+loadVehicles();
   
 // VANDI BAZZAR SELLER AUTHENTICATION
 
@@ -1086,24 +1327,6 @@ function toggleLanguage() {
   document.documentElement.lang = currentLanguage;
 }
  
-function filterVehicles() {
-  const search = document
-    .getElementById("vehicleSearch")
-    .value.toLowerCase();
-
-  const type = document.getElementById("vehicleType").value;
-  const brand = document.getElementById("vehicleBrand").value;
-
-  document.querySelectorAll(".vehicle-card").forEach(card => {
-    const name = card.dataset.name.toLowerCase();
-
-    const matchesSearch = name.includes(search);
-    const matchesType = !type || card.dataset.type === type;
-    const matchesBrand = !brand || card.dataset.brand === brand;
-
-    card.hidden = !(matchesSearch && matchesType && matchesBrand);
-  });
-}
 document.getElementById("vehicleSearch")
   .addEventListener("input", filterVehicles);
 </script>
